@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Club Registration System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #eef2f3;
+        }
+        .page {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 60%;
+            margin: auto;
+        }
+        h2 { text-align: center; }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="page" style="display:block;">
+    <h2>Student Club Registration</h2>
+
+    <label>Name:</label>
+    <input type="text" id="regName">
+
+    <label>Department:</label>
+    <input type="text" id="regDept">
+
+    <label>Email:</label>
+    <input type="text" id="regEmail">
+
+    <label>Choose Club:</label>
+    <select id="regClub">
+        <option value="">-- Select Club --</option>
+        <option>Sports Club</option>
+        <option>Music Club</option>
+        <option>Dance Club</option>
+        <option>Coding Club</option>
+        <option>MUN club</option>
+        <option>Tamil Mandran</option>
+    </select>
+
+    <button type="button" onclick="goToVerify()">Next → Verify Details</button>
+</div>
+
+
+<!-- PAGE 2 -->
+<div id="page2" class="page">
+    <h2>Verify Your Details</h2>
+
+    <p><b>Name:</b> <span id="vName"></span></p>
+    <p><b>Department:</b> <span id="vDept"></span></p>
+    <p><b>Email:</b> <span id="vEmail"></span></p>
+    <p><b>Club:</b> <span id="vClub"></span></p>
+
+    <button type="button" onclick="submitRegistration()">Confirm & Register</button>
+    <button type="button" onclick="backToForm()">← Back</button>
+</div>
+
+
+<!-- PAGE 3 -->
+<div id="page3" class="page">
+    <h2>Registered Students</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Dept</th>
+                <th>Email</th>
+                <th>Club</th>
+            </tr>
+        </thead>
+        <tbody id="studentList"></tbody>
+    </table>
+
+    <button onclick="restart()">Register Another Student</button>
+</div>
+
+
+<script>
+    // Safe page switcher
+    function showPage(id) {
+        document.querySelectorAll(".page").forEach(p => p.style.display = "none");
+        document.getElementById(id).style.display = "block";
+    }
+
+    // PAGE 1 → PAGE 2
+    function goToVerify() {
+        let name = document.getElementById("regName").value.trim();
+        let dept = document.getElementById("regDept").value.trim();
+        let email = document.getElementById("regEmail").value.trim();
+        let club = document.getElementById("regClub").value;
+
+        const emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+
+        if (!name || !dept || !email || !club) {
+            alert("Please fill all fields.");
+            return;
+        }
+        if (!email.match(emailPattern)) {
+            alert("Invalid Email Format!");
+            return;
+        }
+
+        document.getElementById("vName").innerText = name;
+        document.getElementById("vDept").innerText = dept;
+        document.getElementById("vEmail").innerText = email;
+        document.getElementById("vClub").innerText = club;
+
+        showPage("page2");
+    }
+
+    function backToForm() {
+        showPage("page1");
+    }
+
+    // PAGE 2 → PAGE 3
+    function submitRegistration() {
+        let student = {
+            name: document.getElementById("vName").innerText,
+            dept: document.getElementById("vDept").innerText,
+            email: document.getElementById("vEmail").innerText,
+            club: document.getElementById("vClub").innerText
+        };
+
+        let list = JSON.parse(localStorage.getItem("students")) || [];
+        list.push(student);
+        localStorage.setItem("students", JSON.stringify(list));
+
+        loadStudents();
+        showPage("page3");
+    }
+
+    // Load table
+    function loadStudents() {
+        let list = JSON.parse(localStorage.getItem("students")) || [];
+        let tbody = document.getElementById("studentList");
+        tbody.innerHTML = "";
+
+        list.forEach(s => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${s.name}</td>
+                    <td>${s.dept}</td>
+                    <td>${s.email}</td>
+                    <td>${s.club}</td>
+                </tr>`;
+        });
+    }
+
+    function restart() {
+        showPage("page1");
+    }
+</script>
+
+</body>
+</html>
